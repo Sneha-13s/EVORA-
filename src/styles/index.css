@@ -1,0 +1,160 @@
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+
+@theme {
+  --color-evora-black: #050507;
+  --color-evora-deep: #09090f;
+  --color-evora-card: #13131f;
+  --color-evora-surface: #19192a;
+  --color-evora-border: rgba(255, 255, 255, 0.08);
+
+  --color-evora-violet: #7c3aed;
+  --color-evora-lavender: #c4b5fd;
+
+  --color-evora-text: #f4f1ff;
+  --color-evora-text-dim: #b9b3cc;
+  --color-evora-muted: #8f88a8;
+  --color-evora-subtle: #5f5874;
+}
+
+.glass-card {
+  background: rgba(19, 19, 31, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.glass-card-hover {
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.glass-card-hover:hover {
+  background: rgba(25, 25, 42, 0.82);
+  border-color: rgba(124, 58, 237, 0.3);
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(124, 58, 237, 0.12);
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #9461f5 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 12px 24px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 6px 24px rgba(124, 58, 237, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-ghost {
+  background: rgba(124, 58, 237, 0.08);
+  color: #c4b5fd;
+  border: 1px solid rgba(124, 58, 237, 0.25);
+  font-weight: 500;
+  border-radius: 12px;
+  padding: 12px 24px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  background: rgba(124, 58, 237, 0.15);
+  border-color: rgba(124, 58, 237, 0.45);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 50%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+
+
+
+
+.animate-fade-in {
+  animation: fadeIn 0.45s ease both;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.45s ease both;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 1.8s ease-in-out infinite;
+}
+
+.shadow-glow-sm {
+  box-shadow: 0 0 14px rgba(124, 58, 237, 0.45);
+}
+
+.bg-glow-violet {
+  background: radial-gradient(
+    circle at top left,
+    rgba(124, 58, 237, 0.25),
+    transparent 55%
+  );
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
