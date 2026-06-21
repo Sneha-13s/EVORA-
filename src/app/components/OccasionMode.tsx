@@ -15,7 +15,11 @@ import type {
   Salon,
 } from "../types/occasion";
 
-export function OccasionMode() {
+type OccasionModeProps = {
+  onStartBooking?: () => void;
+};
+
+export function OccasionMode({ onStartBooking }: OccasionModeProps) {
   const [step, setStep] = useState<FlowStep>("occasion");
   const [gender, setGender] = useState<Gender>("neutral");
   const [occasion, setOccasion] = useState<OccasionKey | null>(null);
@@ -25,12 +29,25 @@ export function OccasionMode() {
 
   const genderOptions: { value: Gender; label: string; icon: ReactNode }[] = [
     { value: "female", label: "Her", icon: <User className="w-3.5 h-3.5" /> },
-    { value: "neutral", label: "Them", icon: <Users className="w-3.5 h-3.5" /> },
-    { value: "male", label: "Him", icon: <UserCircle className="w-3.5 h-3.5" /> },
+    {
+      value: "neutral",
+      label: "Them",
+      icon: <Users className="w-3.5 h-3.5" />,
+    },
+    {
+      value: "male",
+      label: "Him",
+      icon: <UserCircle className="w-3.5 h-3.5" />,
+    },
   ];
 
   const handleBookingHandoff = () => {
-    alert("Redirecting to Evora Booking...\n\nThis is the booking handoff point.");
+    if (onStartBooking) {
+      onStartBooking();
+      return;
+    }
+
+    alert("Booking handoff is not connected yet.");
   };
 
   return (
@@ -59,6 +76,7 @@ export function OccasionMode() {
             {genderOptions.map((opt) => (
               <button
                 key={opt.value}
+                type="button"
                 onClick={() => setGender(opt.value)}
                 className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
                   gender === opt.value

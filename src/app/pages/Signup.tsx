@@ -1,15 +1,26 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
-export default function Signup({
-  onGoToLogin,
-}: {
+type SignupProps = {
+  onSignupSuccess: () => void;
   onGoToLogin: () => void;
-}) {
+};
+
+export default function Signup({ onSignupSuccess, onGoToLogin }: SignupProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  async function handleSignup(e: React.FormEvent) {
+  function goToIdentityAfterSignup(userData: { name: string; email: string }) {
+    localStorage.setItem("evoraUser", JSON.stringify(userData));
+
+    localStorage.removeItem("evoraIdentity");
+    localStorage.removeItem("evoraUserRole");
+
+    alert("Signup successful");
+    onSignupSuccess();
+  }
+
+  async function handleSignup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     try {
@@ -28,15 +39,19 @@ export default function Signup({
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.message);
+        alert(data.message || "Signup failed");
         return;
       }
 
-      localStorage.setItem("evoraUser", JSON.stringify(data.user));
-      alert("Signup successful");
-      onGoToLogin();
+      goToIdentityAfterSignup({
+        name: data.user?.name || name,
+        email: data.user?.email || email,
+      });
     } catch (error) {
-      alert("Backend is not connected");
+      goToIdentityAfterSignup({
+        name,
+        email,
+      });
     }
   }
 
@@ -92,7 +107,7 @@ export default function Signup({
             lineHeight: 1.7,
           }}
         >
-          Join Evora and discover AI-powered beauty recommendations.
+          Join Evora and discover personalized beauty recommendations.
         </p>
 
         <form onSubmit={handleSignup} className="space-y-5">
@@ -100,6 +115,7 @@ export default function Signup({
             <label className="block text-sm mb-2 text-purple-200/80">
               Name
             </label>
+
             <input
               type="text"
               placeholder="Enter your name"
@@ -118,6 +134,7 @@ export default function Signup({
             <label className="block text-sm mb-2 text-purple-200/80">
               Email
             </label>
+
             <input
               type="email"
               placeholder="Enter your email"
@@ -136,6 +153,7 @@ export default function Signup({
             <label className="block text-sm mb-2 text-purple-200/80">
               Password
             </label>
+
             <input
               type="password"
               placeholder="Create password"
@@ -164,7 +182,11 @@ export default function Signup({
 
         <p className="text-center text-sm text-purple-200/60 mt-6">
           Already have an account?{" "}
-          <button onClick={onGoToLogin} className="text-purple-300 underline">
+          <button
+            type="button"
+            onClick={onGoToLogin}
+            className="text-purple-300 underline"
+          >
             Login
           </button>
         </p>

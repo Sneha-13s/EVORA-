@@ -8,6 +8,8 @@ import { PriceNegotiationAI } from "../components/PriceNegotiationAI";
 import { ARMirrorPreview } from "../components/ARMirrorPreview";
 import { AIStylistChat } from "../components/AIStylistChat";
 import { GreenSalonIndex } from "../components/GreenSalonIndex";
+import { OccasionMode } from "../components/OccasionMode";
+import type { BookingDraft } from "../types/booking";
 import {
   Sparkles,
   CalendarHeart,
@@ -23,7 +25,6 @@ import {
   ArrowLeft,
   ChevronRight,
 } from "lucide-react";
-import { OccasionMode } from "../components/OccasionMode";
 
 type PlannerFeature =
   | "home"
@@ -45,6 +46,10 @@ type FeatureCard = {
   description: string;
   icon: ElementType;
   badge: string;
+};
+
+type AIPlannerProps = {
+  onStartBooking?: (draft: BookingDraft) => void;
 };
 
 const features: FeatureCard[] = [
@@ -173,10 +178,54 @@ function ComingSoonFeature({
   );
 }
 
-export default function AIPlanner() {
+export default function AIPlanner({ onStartBooking }: AIPlannerProps) {
   const [activeFeature, setActiveFeature] = useState<PlannerFeature>("home");
 
-  const selectedFeature = features.find((feature) => feature.id === activeFeature);
+  const selectedFeature = features.find(
+    (feature) => feature.id === activeFeature
+  );
+
+  const handleOccasionConfirmBooking = () => {
+    const services = [
+      {
+        id: "occasion-styling-plan",
+        name: "Occasion Styling Plan",
+        price: 999,
+        duration: "90 min",
+      },
+      {
+        id: "hair-beauty-styling",
+        name: "Hair & Beauty Styling",
+        price: 1499,
+        duration: "120 min",
+      },
+    ];
+
+    const originalAmount = services.reduce(
+      (sum, service) => sum + service.price,
+      0
+    );
+
+    const discountPercentage = 15;
+    const discountAmount = Math.round(
+      (originalAmount * discountPercentage) / 100
+    );
+    const finalAmount = originalAmount - discountAmount;
+
+    const draft: BookingDraft = {
+      source: "ai-planner",
+      salonName: "Evora Partner Salon",
+      salonArea: "Near You",
+      salonCity: "Selected City",
+      services,
+      originalAmount,
+      discountPercentage,
+      discountAmount,
+      finalAmount,
+    };
+
+    onStartBooking?.(draft);
+  };
 
   if (activeFeature === "occasion") {
     return (
@@ -189,10 +238,11 @@ export default function AIPlanner() {
           Back to AI Planner
         </button>
 
-        <OccasionMode />
+        <OccasionMode onStartBooking={handleOccasionConfirmBooking} />
       </div>
     );
   }
+
   if (activeFeature === "beauty-twin") {
     return (
       <div className="w-full">
@@ -208,6 +258,7 @@ export default function AIPlanner() {
       </div>
     );
   }
+
   if (activeFeature === "matchmaking") {
     return (
       <div className="w-full">
@@ -223,6 +274,7 @@ export default function AIPlanner() {
       </div>
     );
   }
+
   if (activeFeature === "trends") {
     return (
       <div className="w-full">
@@ -238,6 +290,7 @@ export default function AIPlanner() {
       </div>
     );
   }
+
   if (activeFeature === "queue") {
     return (
       <div className="w-full">
@@ -253,6 +306,7 @@ export default function AIPlanner() {
       </div>
     );
   }
+
   if (activeFeature === "budget") {
     return (
       <div className="w-full">
@@ -268,6 +322,7 @@ export default function AIPlanner() {
       </div>
     );
   }
+
   if (activeFeature === "price") {
     return (
       <div className="w-full">
@@ -283,6 +338,7 @@ export default function AIPlanner() {
       </div>
     );
   }
+
   if (activeFeature === "mirror") {
     return (
       <div className="w-full">
@@ -298,6 +354,7 @@ export default function AIPlanner() {
       </div>
     );
   }
+
   if (activeFeature === "stylist") {
     return (
       <div className="w-full">
@@ -313,6 +370,7 @@ export default function AIPlanner() {
       </div>
     );
   }
+
   if (activeFeature === "green") {
     return (
       <div className="w-full">
@@ -356,8 +414,8 @@ export default function AIPlanner() {
 
             <p className="text-evora-text-dim text-sm md:text-base max-w-2xl leading-relaxed">
               Plan your complete beauty and grooming journey with AI-powered
-              look suggestions, salon matching, price comparison, queue prediction
-              and smart booking support.
+              look suggestions, salon matching, price comparison, queue
+              prediction and smart booking support.
             </p>
           </div>
 
@@ -366,10 +424,12 @@ export default function AIPlanner() {
               <p className="text-2xl font-bold text-evora-text">10</p>
               <p className="text-xs text-evora-muted mt-1">AI Tools</p>
             </div>
+
             <div className="glass-card rounded-2xl p-4 text-center">
               <p className="text-2xl font-bold text-evora-text">98%</p>
               <p className="text-xs text-evora-muted mt-1">Match</p>
             </div>
+
             <div className="glass-card rounded-2xl p-4 text-center">
               <p className="text-2xl font-bold text-evora-text">₹</p>
               <p className="text-xs text-evora-muted mt-1">Budget</p>
@@ -384,6 +444,7 @@ export default function AIPlanner() {
             <h2 className="text-xl md:text-2xl font-bold text-evora-text">
               Choose an AI tool
             </h2>
+
             <p className="text-sm text-evora-muted mt-1">
               Start with Occasion Mode, then add more smart planner features.
             </p>

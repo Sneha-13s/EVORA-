@@ -2,9 +2,10 @@ import { useState, type ElementType } from "react";
 import AIPlanner from "./AIPlanner";
 import { Services } from "./Services";
 import Booking from "./Booking";
-import type { BookingDraft } from "../types/booking";
 import Offers from "./Offers";
 import Profile from "./Profile";
+import OwnerWorkspace from "./OwnerWorkspace";
+import type { BookingDraft } from "../types/booking";
 import {
   Bot,
   Calendar,
@@ -21,12 +22,59 @@ import {
   LogOut,
 } from "lucide-react";
 
+type DashboardTarget =
+  | "Home"
+  | "Services"
+  | "Book"
+  | "Offers"
+  | "Profile"
+  | "Planner";
+
 type DashboardProps = {
   onLogout: () => void;
+  initialNav?: DashboardTarget;
 };
 
-export default function Dashboard({ onLogout }: DashboardProps) {
-  const [activeNav, setActiveNav] = useState("Home");
+export default function Dashboard({
+  onLogout,
+  initialNav = "Home",
+}: DashboardProps) {
+  const user = JSON.parse(localStorage.getItem("evoraUser") || "{}");
+  const identity = localStorage.getItem("evoraIdentity") || "Prefer not to say";
+  const userRole = localStorage.getItem("evoraUserRole") || "customer";
+
+  const userName = user?.name || "User";
+
+  const isOwner = userRole === "owner";
+  const isFemale = identity === "Female";
+  const isMale = identity === "Male";
+
+  const modeTitle = isOwner
+    ? "Salon Owner Dashboard"
+    : isFemale
+      ? "Women's Dashboard"
+      : isMale
+        ? "Men's Dashboard"
+        : "Evora Dashboard";
+
+  const modeBadge = isOwner
+    ? "Owner Mode"
+    : isFemale
+      ? "Beauty Mode"
+      : isMale
+        ? "Grooming Mode"
+        : "Neutral Mode";
+
+  const plannerLabel = isMale ? "AI Grooming Planner" : "AI Beauty Planner";
+  const savedLabel = isMale ? "Saved Styles" : "Saved Looks";
+
+  const startNav = isOwner
+    ? "Home"
+    : initialNav === "Planner"
+      ? plannerLabel
+      : initialNav;
+
+  const [activeNav, setActiveNav] = useState<string>(startNav);
   const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
 
   const handleExploreSalons = () => {
@@ -34,29 +82,22 @@ export default function Dashboard({ onLogout }: DashboardProps) {
     setActiveNav("Services");
   };
 
-  const user = JSON.parse(localStorage.getItem("evoraUser") || "{}");
-  const identity = localStorage.getItem("evoraIdentity") || "Prefer not to say";
-  const userName = user?.name || "User";
+  const aiPickImages = isMale
+    ? [
+        "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=900&q=80",
+      ]
+    : [
+        "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80",
+      ];
 
-  const isFemale = identity === "Female";
-  const isMale = identity === "Male";
+  const ownerPickImages = [
+    "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=900&q=80",
+  ];
 
-  const modeTitle = isFemale
-    ? "Women's Dashboard"
-    : isMale
-      ? "Men's Dashboard"
-      : "Evora Dashboard";
-
-  const modeBadge = isFemale
-    ? "Beauty Mode"
-    : isMale
-      ? "Grooming Mode"
-      : "Neutral Mode";
-
-  const plannerLabel = isMale ? "AI Grooming Planner" : "AI Beauty Planner";
-  const savedLabel = isMale ? "Saved Styles" : "Saved Looks";
-
-  const quickActions = [
+  const customerQuickActions = [
     {
       icon: Bot,
       label: plannerLabel,
@@ -95,42 +136,110 @@ export default function Dashboard({ onLogout }: DashboardProps) {
     },
   ];
 
-  const aiPicks = isMale
-    ? [
-      {
-        title: "Textured Haircut",
-        desc: "Sharp, clean style based on your grooming profile.",
-        price: "₹399",
-        tag: "Popular",
-      },
-      {
-        title: "Beard Styling",
-        desc: "Balanced beard shaping with face structure matching.",
-        price: "₹249",
-        tag: "Recommended",
-      },
-    ]
-    : [
-      {
-        title: "Signature Haircut & Style",
-        desc: "Precision cut tailored to your features and personal aesthetic.",
-        price: "₹899",
-        tag: "Popular",
-      },
-      {
-        title: "Relaxation Head Ritual",
-        desc: "Scalp care and head massage for total unwinding.",
-        price: "₹799",
-        tag: "Seasonal",
-      },
-    ];
-
-  const topLinks = [
-    { label: "Home", target: "Home" },
-    { label: "Services", target: "Services" },
-    { label: "AI Planner", target: plannerLabel },
-    { label: "Salons", target: "Services" },
+  const ownerQuickActions = [
+    {
+      icon: Scissors,
+      label: "Manage Services",
+      target: "Services",
+      color: "from-violet-500 to-fuchsia-600",
+    },
+    {
+      icon: Calendar,
+      label: "Booking Requests",
+      target: "Book",
+      color: "from-emerald-500 to-teal-500",
+    },
+    {
+      icon: Gift,
+      label: "Create Offers",
+      target: "Offers",
+      color: "from-amber-500 to-orange-500",
+    },
+    {
+      icon: User,
+      label: "Salon Profile",
+      target: "Profile",
+      color: "from-purple-500 to-violet-600",
+    },
+    {
+      icon: BarChart2,
+      label: "Salon Analytics",
+      target: "Analytics",
+      color: "from-blue-500 to-violet-500",
+    },
+    {
+      icon: Sparkles,
+      label: "Customer Requests",
+      target: "Requests",
+      color: "from-rose-500 to-fuchsia-500",
+    },
   ];
+
+  const quickActions = isOwner ? ownerQuickActions : customerQuickActions;
+
+  const customerPicks = isMale
+    ? [
+        {
+          title: "Textured Haircut",
+          desc: "Sharp, clean style based on your grooming profile.",
+          price: "₹399",
+          tag: "Popular",
+        },
+        {
+          title: "Beard Styling",
+          desc: "Balanced beard shaping with face structure matching.",
+          price: "₹249",
+          tag: "Recommended",
+        },
+      ]
+    : [
+        {
+          title: "Signature Haircut & Style",
+          desc: "Precision cut tailored to your features and personal aesthetic.",
+          price: "₹899",
+          tag: "Popular",
+        },
+        {
+          title: "Relaxation Head Ritual",
+          desc: "Scalp care and head massage for total unwinding.",
+          price: "₹799",
+          tag: "Seasonal",
+        },
+      ];
+
+  const ownerPicks = [
+    {
+      title: "Today’s Booking Requests",
+      desc: "Track pending customer appointment requests and manage confirmed slots.",
+      price: "12",
+      tag: "Bookings",
+    },
+    {
+      title: "Service Performance",
+      desc: "Monitor popular services, offer performance, and customer interest.",
+      price: "86%",
+      tag: "Insights",
+    },
+  ];
+
+  const aiPicks = isOwner ? ownerPicks : customerPicks;
+  const currentPickImages = isOwner ? ownerPickImages : aiPickImages;
+
+  const topLinks = isOwner
+    ? [
+        { label: "Home", target: "Home" },
+        { label: "Services", target: "Services" },
+        { label: "Bookings", target: "Book" },
+        { label: "Offers", target: "Offers" },
+      ]
+    : [
+        { label: "Home", target: "Home" },
+        { label: "Services", target: "Services" },
+        { label: "AI Planner", target: plannerLabel },
+        { label: "Salons", target: "Services" },
+      ];
+
+  const userRoleText = isOwner ? "Salon Owner" : identity;
 
   return (
     <div
@@ -155,7 +264,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               </h1>
 
               <p className="mt-2 text-[10px] uppercase tracking-[0.28em] text-purple-300/55">
-                AI Beauty Platform
+                Beauty Marketplace
               </p>
             </div>
 
@@ -167,23 +276,25 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 onClick={() => setActiveNav("Home")}
               />
 
-              <SidebarItem
-                icon={Bot}
-                label={plannerLabel}
-                active={activeNav === plannerLabel}
-                onClick={() => setActiveNav(plannerLabel)}
-              />
+              {!isOwner && (
+                <SidebarItem
+                  icon={Bot}
+                  label={plannerLabel}
+                  active={activeNav === plannerLabel}
+                  onClick={() => setActiveNav(plannerLabel)}
+                />
+              )}
 
               <SidebarItem
                 icon={Scissors}
-                label="Services"
+                label={isOwner ? "Manage Services" : "Services"}
                 active={activeNav === "Services"}
                 onClick={() => setActiveNav("Services")}
               />
 
               <SidebarItem
                 icon={Calendar}
-                label="Book"
+                label={isOwner ? "Bookings" : "Book"}
                 active={activeNav === "Book"}
                 onClick={() => setActiveNav("Book")}
               />
@@ -197,7 +308,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
 
               <SidebarItem
                 icon={User}
-                label="Profile"
+                label={isOwner ? "Salon Profile" : "Profile"}
                 active={activeNav === "Profile"}
                 onClick={() => setActiveNav("Profile")}
               />
@@ -218,7 +329,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
 
               <div>
                 <p className="text-sm font-medium text-white">{userName}</p>
-                <p className="text-xs text-purple-200/45">{identity}</p>
+                <p className="text-xs text-purple-200/45">{userRoleText}</p>
               </div>
             </div>
 
@@ -244,10 +355,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 <button
                   key={link.label}
                   onClick={() => setActiveNav(link.target)}
-                  className={`transition hover:text-purple-100 ${activeNav === link.target
-                    ? "text-purple-100"
-                    : "text-purple-200/45"
-                    }`}
+                  className={`transition hover:text-purple-100 ${
+                    activeNav === link.target
+                      ? "text-purple-100"
+                      : "text-purple-200/45"
+                  }`}
                 >
                   {link.label}
                 </button>
@@ -312,24 +424,45 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                   </h2>
 
                   <p className="mt-4 max-w-xl text-sm sm:text-base text-purple-200/60 leading-7">
-                    Discover salons, plan your look, compare services, and get
-                    AI-powered beauty and grooming guidance — all in one place.
+                    {isOwner
+                      ? "Manage your salon profile, services, offers, bookings, and customer requests from one place."
+                      : "Discover salons, plan your look, compare services, and get smart beauty and grooming guidance — all in one place."}
                   </p>
 
                   <div className="flex flex-wrap gap-3 mt-6">
-                    <button
-                      onClick={() => setActiveNav(plannerLabel)}
-                      className="rounded-full px-5 py-3 bg-gradient-to-r from-violet-600 to-purple-700 text-sm font-medium shadow-[0_0_28px_rgba(124,58,237,0.38)]"
-                    >
-                      {plannerLabel}
-                    </button>
+                    {isOwner ? (
+                      <>
+                        <button
+                          onClick={() => setActiveNav("Services")}
+                          className="rounded-full px-5 py-3 bg-gradient-to-r from-violet-600 to-purple-700 text-sm font-medium shadow-[0_0_28px_rgba(124,58,237,0.38)]"
+                        >
+                          Manage Services
+                        </button>
 
-                    <button
-                      onClick={() => setActiveNav("Services")}
-                      className="rounded-full px-5 py-3 border border-purple-300/25 text-sm font-medium text-purple-100 hover:bg-purple-500/10 transition"
-                    >
-                      Explore Salons
-                    </button>
+                        <button
+                          onClick={() => setActiveNav("Book")}
+                          className="rounded-full px-5 py-3 border border-purple-300/25 text-sm font-medium text-purple-100 hover:bg-purple-500/10 transition"
+                        >
+                          View Bookings
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => setActiveNav(plannerLabel)}
+                          className="rounded-full px-5 py-3 bg-gradient-to-r from-violet-600 to-purple-700 text-sm font-medium shadow-[0_0_28px_rgba(124,58,237,0.38)]"
+                        >
+                          {plannerLabel}
+                        </button>
+
+                        <button
+                          onClick={() => setActiveNav("Services")}
+                          className="rounded-full px-5 py-3 border border-purple-300/25 text-sm font-medium text-purple-100 hover:bg-purple-500/10 transition"
+                        >
+                          Explore Salons
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               </section>
@@ -337,100 +470,128 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               <section className="mb-8">
                 <div className="flex items-center gap-2 mb-5">
                   <Sparkles size={20} className="text-purple-400" />
+
                   <h3 className="text-xl font-semibold text-white">
                     Quick Actions
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
-                  {quickActions.map((action) => (
-                    <button
-                      key={action.label}
-                      onClick={() => setActiveNav(action.target)}
-                      className="rounded-2xl p-4 min-h-[112px] flex flex-col items-center justify-center gap-3 transition hover:scale-[1.02]"
-                      style={{
-                        background: "rgba(255,255,255,0.045)",
-                        border: "1px solid rgba(167,139,250,0.12)",
-                      }}
-                    >
-                      <div
-                        className={`h-11 w-11 rounded-2xl bg-gradient-to-br ${action.color} flex items-center justify-center shadow-[0_0_22px_rgba(124,58,237,0.26)]`}
-                      >
-                        <action.icon size={20} className="text-white" />
-                      </div>
+                  {quickActions.map((action) => {
+                    const Icon = action.icon;
 
-                      <span className="text-xs sm:text-sm text-purple-100/65 text-center leading-tight">
-                        {action.label}
-                      </span>
-                    </button>
-                  ))}
+                    return (
+                      <button
+                        key={action.label}
+                        onClick={() => setActiveNav(action.target)}
+                        className="rounded-2xl p-4 min-h-[112px] flex flex-col items-center justify-center gap-3 transition hover:scale-[1.02]"
+                        style={{
+                          background: "rgba(255,255,255,0.045)",
+                          border: "1px solid rgba(167,139,250,0.12)",
+                        }}
+                      >
+                        <div
+                          className={`h-11 w-11 rounded-2xl bg-gradient-to-br ${action.color} flex items-center justify-center shadow-[0_0_22px_rgba(124,58,237,0.26)]`}
+                        >
+                          <Icon size={20} className="text-white" />
+                        </div>
+
+                        <span className="text-xs sm:text-sm text-purple-100/65 text-center leading-tight">
+                          {action.label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
 
               <section>
-                <div className="flex items-center justify-between mb-5">
+                <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h3 className="text-xl font-semibold text-white">
-                      AI Picks for You
+                    <h3 className="text-xl sm:text-2xl font-semibold text-white">
+                      {isOwner ? "Salon Insights" : "AI Picks for You"}
                     </h3>
 
-                    <p className="text-sm text-purple-200/45">
-                      Based on your profile and selected mode
+                    <p className="text-sm text-purple-200/45 mt-1">
+                      {isOwner
+                        ? "Overview of your salon performance and booking activity"
+                        : "Based on your profile and selected mode"}
                     </p>
                   </div>
 
-                  <button className="text-sm text-purple-300 hidden sm:block">
-                    More picks →
+                  <button
+                    onClick={() => setActiveNav("Services")}
+                    className="text-sm text-purple-300 hidden sm:block hover:text-white transition"
+                  >
+                    More →
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {aiPicks.map((pick) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {aiPicks.map((pick, index) => (
                     <div
                       key={pick.title}
-                      className="overflow-hidden rounded-3xl"
+                      className="group overflow-hidden rounded-3xl transition hover:scale-[1.01]"
                       style={{
                         background: "rgba(255,255,255,0.045)",
                         border: "1px solid rgba(167,139,250,0.14)",
+                        boxShadow: "0 20px 55px rgba(0,0,0,0.26)",
                       }}
                     >
-                      <div
-                        className="h-36 sm:h-40"
-                        style={{
-                          background:
-                            "linear-gradient(135deg, rgba(139,92,246,0.28), rgba(217,70,239,0.14)), radial-gradient(circle at top right, rgba(255,255,255,0.14), transparent 35%)",
-                        }}
-                      />
+                      <div className="relative h-48 sm:h-56 overflow-hidden">
+                        <img
+                          src={currentPickImages[index % currentPickImages.length]}
+                          alt={pick.title}
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                        />
 
-                      <div className="p-5">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-[10px] uppercase tracking-[0.2em] text-purple-300 border border-purple-400/20 bg-purple-500/10 px-2 py-1 rounded-full">
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            background:
+                              "linear-gradient(180deg, rgba(8,3,18,0.05) 0%, rgba(8,3,18,0.35) 45%, rgba(8,3,18,0.95) 100%)",
+                          }}
+                        />
+
+                        <div className="absolute top-5 left-5">
+                          <span className="text-[10px] uppercase tracking-[0.2em] text-purple-100 border border-purple-300/25 bg-purple-500/20 px-3 py-1.5 rounded-full">
                             {pick.tag}
                           </span>
-
-                          <Heart size={18} className="text-purple-200/50" />
                         </div>
 
+                        <button className="absolute top-5 right-5 h-10 w-10 rounded-full bg-black/30 border border-white/10 flex items-center justify-center text-purple-100 hover:bg-purple-500/25 transition">
+                          <Heart size={18} />
+                        </button>
+                      </div>
+
+                      <div className="p-5 sm:p-6">
                         <h4
-                          className="text-lg text-white"
+                          className="text-xl sm:text-2xl text-white"
                           style={{ fontFamily: "'Playfair Display', serif" }}
                         >
                           {pick.title}
                         </h4>
 
-                        <p className="mt-2 text-sm text-purple-200/50 leading-6">
+                        <p className="mt-3 text-sm text-purple-200/55 leading-6">
                           {pick.desc}
                         </p>
 
-                        <div className="mt-4 flex items-center justify-between">
+                        <div className="mt-5 flex items-center justify-between">
                           <span className="text-xs text-purple-200/45">
-                            60 min · 4.8 ★
+                            {isOwner ? "Live overview" : "60 min · 4.8 ★"}
                           </span>
 
-                          <span className="text-purple-300 font-semibold">
+                          <span className="text-purple-300 font-semibold text-lg">
                             {pick.price}
                           </span>
                         </div>
+
+                        <button
+                          onClick={() => setActiveNav("Services")}
+                          className="mt-5 w-full rounded-2xl py-3 bg-purple-600/20 border border-purple-300/20 text-purple-100 text-sm font-medium hover:bg-purple-600/35 transition"
+                        >
+                          {isOwner ? "Open Services" : "View Service"}
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -439,9 +600,16 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             </>
           )}
 
-          {activeNav === plannerLabel && <AIPlanner />}
+          {!isOwner && activeNav === plannerLabel && (
+            <AIPlanner
+              onStartBooking={(draft) => {
+                setBookingDraft(draft);
+                setActiveNav("Book");
+              }}
+            />
+          )}
 
-          {activeNav === "Services" && (
+          {!isOwner && activeNav === "Services" && (
             <Services
               onOpenAIPlanner={() => setActiveNav(plannerLabel)}
               onStartBooking={(draft) => {
@@ -451,13 +619,14 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             />
           )}
 
-          {activeNav === "Book" && (
+          {!isOwner && activeNav === "Book" && (
             <Booking
               bookingDraft={bookingDraft}
               onExploreSalons={handleExploreSalons}
             />
           )}
-          {activeNav === "Offers" && (
+
+          {!isOwner && activeNav === "Offers" && (
             <Offers
               onStartBooking={(draft) => {
                 setBookingDraft(draft);
@@ -465,9 +634,15 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               }}
             />
           )}
-          {activeNav === "Profile" && <Profile />}
 
-          {activeNav !== "Home" &&
+          {!isOwner && activeNav === "Profile" && <Profile />}
+
+          {isOwner && activeNav !== "Home" && (
+            <OwnerWorkspace activeNav={activeNav} />
+          )}
+
+          {!isOwner &&
+            activeNav !== "Home" &&
             activeNav !== plannerLabel &&
             activeNav !== "Services" &&
             activeNav !== "Book" &&
@@ -492,7 +667,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
 
           <BottomItem
             icon={MapPin}
-            label="Salons"
+            label={isOwner ? "Services" : "Salons"}
             active={activeNav === "Services"}
             onClick={() => setActiveNav("Services")}
           />
@@ -504,12 +679,21 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             onClick={() => setActiveNav("Offers")}
           />
 
-          <BottomItem
-            icon={Bot}
-            label="AI"
-            active={activeNav === plannerLabel}
-            onClick={() => setActiveNav(plannerLabel)}
-          />
+          {isOwner ? (
+            <BottomItem
+              icon={Calendar}
+              label="Bookings"
+              active={activeNav === "Book"}
+              onClick={() => setActiveNav("Book")}
+            />
+          ) : (
+            <BottomItem
+              icon={Bot}
+              label="AI"
+              active={activeNav === plannerLabel}
+              onClick={() => setActiveNav(plannerLabel)}
+            />
+          )}
 
           <BottomItem
             icon={User}
